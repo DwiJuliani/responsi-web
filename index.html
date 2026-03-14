@@ -26,69 +26,81 @@ Tambah
 
 <script>
 
+let data = JSON.parse(localStorage.getItem("data")) || []
 let editIndex = -1
 
-async function loadData(){
-    let res = await fetch("/data")
-    let data = await res.json()
+function loadData(){
 
     let list = document.getElementById("list")
     list.innerHTML=""
 
     data.forEach((d,i)=>{
+
         list.innerHTML += `
         <li class="flex justify-between items-center bg-pink-100 p-2 rounded">
-            ${d.nama}
-            <div>
-            <button onclick="edit(${i},'${d.nama}')" 
-            class="bg-yellow-400 text-white px-2 py-1 rounded mr-1">
-            Edit
-            </button>
 
-            <button onclick="hapus(${i})" 
-            class="bg-red-500 text-white px-2 py-1 rounded">
-            Hapus
-            </button>
+            ${d.nama}
+
+            <div>
+
+                <button onclick="edit(${i})"
+                class="bg-yellow-400 text-white px-2 py-1 rounded mr-1">
+                Edit
+                </button>
+
+                <button onclick="hapus(${i})"
+                class="bg-red-500 text-white px-2 py-1 rounded">
+                Hapus
+                </button>
+
             </div>
+
         </li>`
+
     })
+
 }
 
-async function tambahData(){
+function tambahData(){
 
     let nama = document.getElementById("nama").value
 
-    if(editIndex == -1){
+    if(nama === "") return
 
-        await fetch("/data",{
-            method:"POST",
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({nama})
-        })
+    if(editIndex === -1){
+
+        data.push({nama})
 
     }else{
 
-        await fetch("/data/"+editIndex,{
-            method:"PUT",
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({nama})
-        })
-
+        data[editIndex].nama = nama
         editIndex = -1
+
     }
 
-    document.getElementById("nama").value=""
+    localStorage.setItem("data", JSON.stringify(data))
+
+    document.getElementById("nama").value = ""
+
     loadData()
+
 }
 
-function edit(i,nama){
-    document.getElementById("nama").value = nama
+function edit(i){
+
+    document.getElementById("nama").value = data[i].nama
     editIndex = i
+
 }
 
-async function hapus(i){
-    await fetch("/data/"+i,{method:"DELETE"})
+function hapus(i){
+
+    data.splice(i,1)
+
+    localStorage.setItem("data", JSON.stringify(data))
+
     loadData()
+
 }
 
 loadData()
